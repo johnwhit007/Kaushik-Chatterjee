@@ -1,0 +1,80 @@
+<!-- ===== START: Data Requirements interactive ===== -->
+<style>
+  .req-widget{font-family:Calibri,Arial,sans-serif;color:#1f2933;margin:0;padding:0;
+    --brand:#0b5cad;--brand-dark:#084a8b;--accent:#e8f1fb;--muted:#52606d}
+  .req-widget *{box-sizing:border-box}
+  .req-widget .req-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 4px;padding:0}
+  .req-widget .req-tab{flex:1 1 180px;display:flex;align-items:center;gap:10px;text-align:left;
+    font:inherit;font-weight:600;color:var(--brand-dark);background:var(--accent);
+    border:2px solid var(--brand);border-radius:10px;padding:7px 12px;cursor:pointer;
+    transition:background .15s,color .15s}
+  .req-widget .req-tab:hover{background:#d3e5f8}
+  .req-widget .req-tab:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+  .req-widget .req-tab[aria-selected="true"]{background:var(--brand);color:#fff}
+  .req-widget .req-num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;
+    display:grid;place-items:center;font-size:.9rem}
+  .req-widget .req-tab[aria-selected="true"] .req-num{background:#fff;color:var(--brand)}
+  .req-widget .hint{color:var(--muted);font-size:.9rem;margin:0 0 6px}
+  .req-widget .req-panel{background:#fff;border:2px solid var(--brand);border-radius:10px;
+    padding:8px 14px;font-size:1rem;line-height:1.45}
+  .req-widget .req-panel[hidden]{display:none}
+  .req-widget .req-panel h3{margin:0 0 4px;font-size:1.05rem;color:var(--brand-dark)}
+  .req-widget .req-panel p{margin:0}
+</style>
+
+<div class="req-widget">
+  <p class="hint" id="reqHint">Select each requirement to read more.</p>
+  <div class="req-tabs" role="tablist" aria-label="Data requirements for forecasting" aria-describedby="reqHint">
+    <button type="button" class="req-tab" role="tab" id="reqTab0" aria-controls="reqPanel0" aria-selected="true"><span class="req-num" aria-hidden="true">1</span>A Continuous Time Series</button>
+    <button type="button" class="req-tab" role="tab" id="reqTab1" aria-controls="reqPanel1" aria-selected="false" tabindex="-1"><span class="req-num" aria-hidden="true">2</span>Consistent Intervals</button>
+    <button type="button" class="req-tab" role="tab" id="reqTab2" aria-controls="reqPanel2" aria-selected="false" tabindex="-1"><span class="req-num" aria-hidden="true">3</span>Sufficient Historical Data</button>
+  </div>
+
+  <div class="req-panel" role="tabpanel" id="reqPanel0" aria-labelledby="reqTab0">
+    <p>Your data must include a date or time field that can be used on the chart's axis.</p>
+  </div>
+  <div class="req-panel" role="tabpanel" id="reqPanel1" aria-labelledby="reqTab1" hidden>
+    <p>The data points must be spaced at even intervals. You can forecast daily, weekly, monthly, quarterly, or yearly data, but you cannot mix them. If most of your data is monthly, but you have a few random daily entries, the forecast will fail.</p>
+  </div>
+  <div class="req-panel" role="tabpanel" id="reqPanel2" aria-labelledby="reqTab2" hidden>
+    <p>For seasonality detection to work well, you need enough data to capture the pattern multiple times. A common rule of thumb is to have at least two or three full seasonal cycles. To reliably forecast a yearly pattern, you should have at least two to three years of historical data.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var tabs=Array.prototype.slice.call(document.querySelectorAll('.req-widget .req-tab')),
+      panels=tabs.map(function(t){return document.getElementById(t.getAttribute('aria-controls'));});
+  function select(i,focus){
+    tabs.forEach(function(t,j){
+      var on=(i===j);
+      t.setAttribute('aria-selected',on?'true':'false');
+      t.tabIndex=on?0:-1;
+      panels[j].hidden=!on;
+    });
+    if(focus) tabs[i].focus();
+  }
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){select(i,false);});
+    t.addEventListener('keydown',function(e){
+      var k=e.key,n=tabs.length;
+      if(k==='ArrowRight'||k==='ArrowDown'){e.preventDefault();select((i+1)%n,true);}
+      else if(k==='ArrowLeft'||k==='ArrowUp'){e.preventDefault();select((i+n-1)%n,true);}
+      else if(k==='Home'){e.preventDefault();select(0,true);}
+      else if(k==='End'){e.preventDefault();select(n-1,true);}
+    });
+  });
+})();
+(function(){
+  // Ask the host page to shrink its frame to fit this content (works where the host listens).
+  var w=document.querySelector('.req-widget');
+  function h(){return Math.ceil(w.getBoundingClientRect().height)+4;}
+  function send(){var m={type:'resize',height:h()};
+    try{window.parent.postMessage(m,'*');}catch(e){}
+    try{if(window.frameElement)window.frameElement.style.height=h()+'px';}catch(e){}}
+  window.addEventListener('load',send);window.addEventListener('resize',send);
+  document.addEventListener('click',function(){setTimeout(send,0);});
+  document.addEventListener('keyup',function(){setTimeout(send,0);});
+})();
+</script>
+<!-- ===== END: Data Requirements interactive ===== -->
